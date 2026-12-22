@@ -3,8 +3,24 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 
 export const Navbar = (props) => {
   const [user, setUser] = useState(null);
+  const [backendStatus, setBackendStatus] = useState("checking");
   let location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const checkBackend = async () => {
+      try {
+        const apiUrl = import.meta.env.VITE_API_URL || "";
+        const res = await fetch(`${apiUrl}/api/auth/getuser`, { method: "POST" });
+        setBackendStatus(res.status < 500 ? "online" : "offline");
+      } catch {
+        setBackendStatus("offline");
+      }
+    };
+    checkBackend();
+    const interval = setInterval(checkBackend, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('token');
@@ -64,6 +80,29 @@ export const Navbar = (props) => {
           </ul>
           
           <div className="d-flex align-items-center gap-3">
+            <span
+              className={`badge rounded-pill d-flex align-items-center gap-1 px-2 py-1 ${
+                backendStatus === "online"
+                  ? "bg-success bg-opacity-10 text-success border border-success border-opacity-25"
+                  : backendStatus === "offline"
+                  ? "bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25"
+                  : "bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25"
+              }`}
+              title={`Backend: ${backendStatus}`}
+              style={{ fontSize: "0.75rem" }}
+            >
+              <span
+                className={`rounded-circle ${
+                  backendStatus === "online"
+                    ? "bg-success"
+                    : backendStatus === "offline"
+                    ? "bg-danger"
+                    : "bg-secondary"
+                }`}
+                style={{ width: "7px", height: "7px", display: "inline-block" }}
+              ></span>
+              {backendStatus === "online" ? "API Online" : backendStatus === "offline" ? "API Offline" : "Checking..."}
+            </span>
             <div className={`form-check form-switch text-${props.mode === 'light' ? 'dark' : 'light'}`}>
               <input className="form-check-input" onClick={props.toggleMode} type="checkbox" role="switch" id="themeSwitch" checked={props.mode === 'dark'} readOnly style={{ cursor: 'pointer' }} />
               <label className="form-check-label" htmlFor="themeSwitch">
