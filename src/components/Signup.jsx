@@ -15,7 +15,8 @@ const Signup = (props) => {
     setLoading(true);
     const { name, email, password } = credentials;
     try {
-      const response = await fetch("/api/auth/createuser", {
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const response = await fetch(`${apiUrl}/api/auth/createuser`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

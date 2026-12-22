@@ -17,7 +17,8 @@ export const Navbar = (props) => {
       const token = localStorage.getItem('token');
       if (token) {
         try {
-          const response = await fetch("/api/auth/getuser", {
+          const apiUrl = import.meta.env.VITE_API_URL || "";
+          const response = await fetch(`${apiUrl}/api/auth/getuser`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",

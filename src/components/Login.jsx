@@ -10,8 +10,8 @@ const Login = (props) => {
     e.preventDefault();
     setLoading(true);
     try {
-      // Direct call using the production backend URL
-      const response = await fetch("/api/auth/login", {
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const response = await fetch(`${apiUrl}/api/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
