@@ -2,7 +2,7 @@ import { useState } from "react";
 import noteContext from "./noteContext";
 
 const NoteState = props => {
-  const host = "";
+  const host = import.meta.env.VITE_API_URL || "";
   const notesInitial = [];
   const [notes, setNotes] = useState(notesInitial);
 
